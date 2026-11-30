@@ -181,10 +181,13 @@ def _paragraph_links(text):
         block = value
         indents = [_indent(lines[i]) for i in block]
         plain = "\n".join(_plain(lines[i]) for i in block)
-        is_paragraph = (all(indent == base for indent in indents)
-                        and not _PL_LIST_ITEM.match(plain)
-                        and not _PL_DEFINITION.match(plain)
-                        and not _PL_ART.search(plain))
+        is_paragraph = all(indent == base for indent in indents)
+        if is_paragraph and _PL_LIST_ITEM.match(plain):
+            is_paragraph = False
+        if is_paragraph and _PL_DEFINITION.match(plain):
+            is_paragraph = False
+        if is_paragraph and _PL_ART.search(plain):
+            is_paragraph = False
         if is_paragraph:
             counter += 1
             previous_nonpara = False
