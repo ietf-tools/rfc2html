@@ -37,6 +37,17 @@ class MarkupTestCase(TestCase):
                 open_tag='<a href="./draft-ietf-some-name-00">',
             ))
 
+    def test_section_at_end_of_toc_title(self):
+        # RFC 1002 uses spaces to align page numbers in the table of contents.
+        entry = '       4.2.1.2  QUESTION SECTION                                    10'
+        text = 'TABLE OF CONTENTS\n' + entry + '\n'
+        self.assertEqual(markup(text), '<pre>' + text + '</pre>')
+
+    def test_local_section_spacing(self):
+        html = markup('See Section 10\nA reference to Section   12\nfor details.')
+        self.assertEqual(html, '<pre>See <a href="#section-10">Section 10</a>\n'
+                               'A reference to <a href="#section-12">Section   12</a>\nfor details.</pre>')
+
     def test_cross_rfc_section_simple(self):
         html = markup('Section 2.4 of RFC 2595')
         self.assertEqual(html, '<pre><a href="./rfc2595#section-2.4">Section&nbsp;2.4 of RFC 2595</a></pre>')
