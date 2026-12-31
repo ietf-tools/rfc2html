@@ -335,9 +335,16 @@ def markup(text, path=".", script="", extra="", name=None):
 
     text = re.sub(r"(?im)^(\d+(\.\d+)*)(\.?[ ]+\S.*?(\n +\w+.*)?(  |$))", section_anchor_replacement, text)
     #text = re.sub("(?i)(\n *\n *)(\d+(\.\d+)*)(\.?[ ].*)", section_replacement, text)
+
     # section number link markup (only for local sections not already inside links)
-    # Use negative lookbehind to avoid matching inside existing links
-    text = re.sub(r"(?i)(?<!>)(section[ \t]+)(\d+(\.\d+)*)", r'<a href="#section-\g<2>">\g<1>\g<2></a>', text)
+    def section_link_replacement(match):
+        # A space-padded TOC entry can end in "Section" followed by a page number (RFC 1002).
+        if match.group('toc'):
+            return match.group('toc')
+        return '<a href="#section-%s">%s</a>' % (match.group('number'), match.group(0))
+
+    text = re.sub(r"(?im)(?P<toc>^ *(?:\d+|[A-Z])(?:\.\d+)*\.?  .*\bsection {2,}\d+$)"
+                  r"|(?<!>)section[ \t]+(?P<number>\d+(?:\.\d+)*)", section_link_replacement, text)
     text = re.sub(r"(?i)(?<!>)(section)\n(\s+)(\d+(\.\d+)*)", r'<a href="#section-\g<3>">\g<1></a>\n\g<2><a href="#section-\g<3>">\g<3></a>', text)
 
     # Special cases for licensing boilerplate
